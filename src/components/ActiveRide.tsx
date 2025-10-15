@@ -65,8 +65,8 @@ export default function ActiveRide({ ride }: ActiveRideProps) {
   const status = getStatusMessage();
 
   return (
-    <div className="bg-white rounded-t-3xl shadow-2xl">
-      <div className="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mt-3 mb-4" />
+    <div className="bg-white rounded-t-3xl shadow-2xl border-t-4 border-black">
+      <div className="w-16 h-1.5 bg-slate-300 rounded-full mx-auto mt-4 mb-5" />
 
       <div className="px-6 pb-6 space-y-4">
         <div>
@@ -75,33 +75,33 @@ export default function ActiveRide({ ride }: ActiveRideProps) {
         </div>
 
         {status.showDriver && driver && (
-          <div className="bg-slate-50 rounded-2xl p-4">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-16 h-16 bg-slate-900 rounded-full flex items-center justify-center flex-shrink-0">
-                <User className="w-8 h-8 text-white" />
+          <div className="bg-black rounded-2xl p-5 shadow-lg">
+            <div className="flex items-center gap-4 mb-5">
+              <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center flex-shrink-0 shadow-md">
+                <User className="w-10 h-10 text-black" />
               </div>
               <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <h3 className="font-bold text-lg text-slate-900">
+                <div className="flex items-center gap-2 mb-1.5">
+                  <h3 className="font-bold text-xl text-white">
                     Driver #{driver.id.slice(0, 6)}
                   </h3>
-                  <span className="px-2 py-0.5 bg-yellow-100 text-yellow-800 text-xs font-bold rounded">
+                  <span className="px-2.5 py-1 bg-white text-black text-xs font-bold rounded-lg">
                     ★ {driver.rating.toFixed(1)}
                   </span>
                 </div>
-                <div className="flex items-center gap-2 text-sm text-slate-600">
+                <div className="flex items-center gap-2 text-sm text-slate-300">
                   <Car className="w-4 h-4" />
                   <span>{driver.vehicle_model} • {driver.license_plate}</span>
                 </div>
               </div>
             </div>
 
-            <div className="flex gap-2">
-              <button className="flex-1 bg-slate-900 text-white py-3 rounded-xl font-semibold hover:bg-slate-800 transition-colors flex items-center justify-center gap-2">
+            <div className="flex gap-3">
+              <button className="flex-1 bg-white text-black py-3.5 rounded-xl font-bold hover:bg-slate-100 transition-all shadow-md flex items-center justify-center gap-2">
                 <Phone className="w-5 h-5" />
                 Call
               </button>
-              <button className="flex-1 bg-slate-900 text-white py-3 rounded-xl font-semibold hover:bg-slate-800 transition-colors flex items-center justify-center gap-2">
+              <button className="flex-1 bg-white text-black py-3.5 rounded-xl font-bold hover:bg-slate-100 transition-all shadow-md flex items-center justify-center gap-2">
                 <MessageCircle className="w-5 h-5" />
                 Message
               </button>
@@ -110,13 +110,14 @@ export default function ActiveRide({ ride }: ActiveRideProps) {
         )}
 
         {ride.status === 'pending' && (
-          <div className="bg-slate-50 rounded-2xl p-6">
-            <div className="flex justify-center items-center gap-2 mb-3">
-              <div className="w-3 h-3 bg-slate-900 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-              <div className="w-3 h-3 bg-slate-900 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-              <div className="w-3 h-3 bg-slate-900 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+          <div className="bg-slate-100 rounded-2xl p-8">
+            <div className="flex justify-center items-center gap-3 mb-4">
+              <div className="w-4 h-4 bg-black rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+              <div className="w-4 h-4 bg-black rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+              <div className="w-4 h-4 bg-black rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
             </div>
-            <p className="text-center text-slate-600 text-sm">Matching you with the best available driver</p>
+            <p className="text-center text-slate-900 font-semibold">Finding your driver</p>
+            <p className="text-center text-slate-600 text-sm mt-1">This usually takes a moment</p>
           </div>
         )}
 
@@ -144,9 +145,9 @@ export default function ActiveRide({ ride }: ActiveRideProps) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between py-3 px-4 bg-slate-50 rounded-xl">
-          <span className="text-slate-600">Fare</span>
-          <span className="text-2xl font-bold text-slate-900">${ride.fare.toFixed(2)}</span>
+        <div className="flex items-center justify-between py-4 px-5 bg-black rounded-2xl shadow-lg">
+          <span className="text-slate-300 font-semibold">Total Fare</span>
+          <span className="text-3xl font-bold text-white">${ride.fare.toFixed(2)}</span>
         </div>
       </div>
     </div>

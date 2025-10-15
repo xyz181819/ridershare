@@ -110,39 +110,52 @@ export default function RiderDashboard() {
   }
 
   return (
-    <div className="h-screen flex flex-col relative overflow-hidden">
+    <div className="h-screen flex flex-col relative overflow-hidden bg-slate-50">
       <div className="absolute top-0 left-0 right-0 z-10 p-4">
-        <div className="bg-white rounded-full shadow-lg px-4 py-3 flex items-center justify-between max-w-md">
+        <div className="bg-black rounded-2xl shadow-2xl px-6 py-4 flex items-center justify-between">
           <button
             onClick={() => setShowMenu(!showMenu)}
-            className="p-2 hover:bg-slate-100 rounded-full transition-colors"
+            className="p-2 hover:bg-slate-800 rounded-lg transition-colors"
           >
-            <Menu className="w-6 h-6 text-slate-900" />
+            <Menu className="w-6 h-6 text-white" />
           </button>
           <div className="flex-1 text-center">
-            <h1 className="text-lg font-bold text-slate-900">RideShare</h1>
+            <h1 className="text-xl font-bold text-white tracking-tight">Ride</h1>
           </div>
-          <button className="p-2 hover:bg-slate-100 rounded-full transition-colors">
-            <User className="w-6 h-6 text-slate-900" />
-          </button>
+          <div className="w-10 h-10 bg-white rounded-full flex items-center justify-center">
+            <User className="w-5 h-5 text-black" />
+          </div>
         </div>
 
         {showMenu && (
-          <div className="mt-2 bg-white rounded-2xl shadow-lg p-4 max-w-md">
-            <div className="space-y-2">
+          <div className="mt-3 bg-white rounded-2xl shadow-2xl overflow-hidden">
+            <div className="bg-black px-6 py-5">
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center">
+                  <User className="w-8 h-8 text-black" />
+                </div>
+                <div>
+                  <p className="font-bold text-white text-lg">{profile?.full_name || 'Rider'}</p>
+                  <p className="text-slate-300 text-sm">{profile?.email}</p>
+                </div>
+              </div>
+            </div>
+            <div className="py-2">
               <button
                 onClick={() => {
                   setShowHistory(true);
                   setShowMenu(false);
                 }}
-                className="w-full text-left px-4 py-3 hover:bg-slate-100 rounded-lg transition-colors flex items-center gap-3"
+                className="w-full text-left px-6 py-4 hover:bg-slate-50 transition-colors flex items-center gap-3"
               >
-                <Clock className="w-5 h-5" />
-                <span className="font-medium">Ride History</span>
+                <Clock className="w-5 h-5 text-slate-600" />
+                <span className="font-semibold text-slate-900">Your Trips</span>
               </button>
+            </div>
+            <div className="border-t border-slate-200">
               <button
                 onClick={signOut}
-                className="w-full text-left px-4 py-3 hover:bg-red-50 rounded-lg transition-colors text-red-600 font-medium"
+                className="w-full text-left px-6 py-4 hover:bg-red-50 transition-colors text-red-600 font-semibold"
               >
                 Sign Out
               </button>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase, Driver, Ride } from '../lib/supabase';
-import { Car, MapPin, Navigation, Menu, Power, PowerOff, CheckCircle } from 'lucide-react';
+import { Car, MapPin, Navigation, Menu, User, CheckCircle } from 'lucide-react';
 import DriverSetup from './DriverSetup';
 import Map from './Map';
 
@@ -84,13 +84,15 @@ export default function DriverDashboard() {
 
       setActiveRide(assigned as Ride | null);
 
-      const { data: pending } = await supabase
-        .from('rides')
-        .select('*')
-        .eq('status', 'pending')
-        .order('requested_at', { ascending: false });
+      const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/get-pending-rides`;
+      const headers = {
+        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+      };
 
-      setPendingRides((pending as Ride[]) || []);
+      const response = await fetch(apiUrl, { headers });
+      const data = await response.json();
+      setPendingRides(data.rides || []);
     } catch (error) {
       console.error('Error loading rides:', error);
     }
@@ -223,43 +225,59 @@ export default function DriverDashboard() {
   }
 
   return (
-    <div className="h-screen flex flex-col relative overflow-hidden">
+    <div className="h-screen flex flex-col relative overflow-hidden bg-slate-50">
       <div className="absolute top-0 left-0 right-0 z-10 p-4">
-        <div className="bg-white rounded-full shadow-lg px-4 py-3 flex items-center justify-between max-w-md">
+        <div className="bg-black rounded-2xl shadow-2xl px-6 py-4 flex items-center justify-between">
           <button
             onClick={() => setShowMenu(!showMenu)}
-            className="p-2 hover:bg-slate-100 rounded-full transition-colors"
+            className="p-2 hover:bg-slate-800 rounded-lg transition-colors"
           >
-            <Menu className="w-6 h-6 text-slate-900" />
+            <Menu className="w-6 h-6 text-white" />
           </button>
-          <div className="flex-1 text-center">
-            <h1 className="text-lg font-bold text-slate-900">Driver</h1>
+          <div className="flex-1 flex items-center justify-center gap-3">
+            <div className="w-2 h-2 rounded-full animate-pulse" style={{backgroundColor: driver.is_available ? '#10b981' : '#6b7280'}} />
+            <span className="text-lg font-bold text-white">
+              {driver.is_available ? 'Online' : 'Offline'}
+            </span>
           </div>
           <button
             onClick={toggleAvailability}
-            className={`p-2 rounded-full transition-colors ${
+            className={`px-4 py-2 rounded-lg font-semibold transition-all ${
               driver.is_available
-                ? 'bg-green-100 text-green-700 hover:bg-green-200'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-white text-black hover:bg-slate-100'
+                : 'bg-slate-800 text-white hover:bg-slate-700'
             }`}
           >
-            {driver.is_available ? <Power className="w-6 h-6" /> : <PowerOff className="w-6 h-6" />}
+            {driver.is_available ? 'Go Offline' : 'Go Online'}
           </button>
         </div>
 
         {showMenu && (
-          <div className="mt-2 bg-white rounded-2xl shadow-lg p-4 max-w-md">
-            <div className="mb-4 pb-4 border-b border-slate-200">
-              <p className="font-semibold text-slate-900">{profile?.full_name}</p>
-              <p className="text-sm text-slate-600">{driver.vehicle_model}</p>
-              <div className="mt-2 flex items-center gap-4 text-sm">
-                <span className="font-bold text-slate-900">★ {driver.rating.toFixed(1)}</span>
-                <span className="text-slate-600">{driver.total_rides} trips</span>
+          <div className="mt-3 bg-white rounded-2xl shadow-2xl overflow-hidden">
+            <div className="bg-black px-6 py-5">
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center">
+                  <User className="w-8 h-8 text-black" />
+                </div>
+                <div>
+                  <p className="font-bold text-white text-lg">{profile?.full_name}</p>
+                  <p className="text-slate-300 text-sm">{driver.vehicle_model}</p>
+                </div>
+              </div>
+              <div className="mt-4 flex items-center gap-6">
+                <div>
+                  <p className="text-slate-400 text-xs">RATING</p>
+                  <p className="text-white font-bold text-xl">★ {driver.rating.toFixed(1)}</p>
+                </div>
+                <div>
+                  <p className="text-slate-400 text-xs">TRIPS</p>
+                  <p className="text-white font-bold text-xl">{driver.total_rides}</p>
+                </div>
               </div>
             </div>
             <button
               onClick={signOut}
-              className="w-full text-left px-4 py-3 hover:bg-red-50 rounded-lg transition-colors text-red-600 font-medium"
+              className="w-full text-left px-6 py-4 hover:bg-red-50 transition-colors text-red-600 font-semibold"
             >
               Sign Out
             </button>
@@ -278,8 +296,8 @@ export default function DriverDashboard() {
 
       <div className="absolute bottom-0 left-0 right-0 z-10">
         {activeRide ? (
-          <div className="bg-white rounded-t-3xl shadow-2xl">
-            <div className="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mt-3 mb-4" />
+          <div className="bg-white rounded-t-3xl shadow-2xl border-t-4 border-black">
+            <div className="w-16 h-1.5 bg-slate-300 rounded-full mx-auto mt-4 mb-5" />
             <div className="px-6 pb-6 space-y-4">
               <div>
                 <h2 className="text-2xl font-bold text-slate-900 mb-1">
@@ -322,27 +340,27 @@ export default function DriverDashboard() {
               {activeRide.status === 'assigned' && (
                 <button
                   onClick={startRide}
-                  className="w-full bg-black text-white py-5 rounded-xl font-bold text-lg hover:bg-slate-800 transition-colors flex items-center justify-center gap-2"
+                  className="w-full bg-black text-white py-5 rounded-2xl font-bold text-lg hover:bg-slate-900 transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-3"
                 >
-                  <Car className="w-5 h-5" />
-                  Start Ride
+                  <Car className="w-6 h-6" />
+                  Start Trip
                 </button>
               )}
 
               {activeRide.status === 'in_progress' && (
                 <button
                   onClick={completeRide}
-                  className="w-full bg-green-600 text-white py-5 rounded-xl font-bold text-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2"
+                  className="w-full bg-green-600 text-white py-5 rounded-2xl font-bold text-lg hover:bg-green-700 transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-3"
                 >
-                  <CheckCircle className="w-5 h-5" />
-                  Complete Ride
+                  <CheckCircle className="w-6 h-6" />
+                  Complete Trip
                 </button>
               )}
             </div>
           </div>
         ) : (
-          <div className="bg-white rounded-t-3xl shadow-2xl max-h-[70vh] overflow-y-auto">
-            <div className="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mt-3 mb-4" />
+          <div className="bg-white rounded-t-3xl shadow-2xl max-h-[70vh] overflow-y-auto border-t-4 border-black">
+            <div className="w-16 h-1.5 bg-slate-300 rounded-full mx-auto mt-4 mb-5" />
             <div className="px-6 pb-6">
               <div className="mb-4">
                 <h2 className="text-2xl font-bold text-slate-900 mb-1">
@@ -356,19 +374,21 @@ export default function DriverDashboard() {
               </div>
 
               {driver.is_available && pendingRides.length === 0 && (
-                <div className="text-center py-12">
-                  <Car className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                  <p className="text-slate-600">No rides available right now</p>
-                  <p className="text-sm text-slate-500 mt-2">New rides will appear here</p>
+                <div className="text-center py-16">
+                  <div className="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Car className="w-12 h-12 text-slate-400" />
+                  </div>
+                  <p className="text-slate-900 font-semibold text-lg">No ride requests</p>
+                  <p className="text-sm text-slate-500 mt-2">You'll be notified when new requests come in</p>
                 </div>
               )}
 
               {driver.is_available && (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {pendingRides.map((ride) => (
                     <div
                       key={ride.id}
-                      className="border-2 border-slate-200 rounded-2xl p-4 hover:border-slate-900 transition-all"
+                      className="border border-slate-200 rounded-2xl p-5 hover:border-black hover:shadow-lg transition-all bg-slate-50"
                     >
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex-1 space-y-2">
@@ -394,9 +414,9 @@ export default function DriverDashboard() {
                       </div>
                       <button
                         onClick={() => acceptRide(ride.id)}
-                        className="w-full bg-black text-white py-3 rounded-xl font-bold hover:bg-slate-800 transition-colors"
+                        className="w-full bg-black text-white py-4 rounded-xl font-bold text-lg hover:bg-slate-900 transition-all shadow-md hover:shadow-lg"
                       >
-                        Accept Ride
+                        Accept
                       </button>
                     </div>
                   ))}

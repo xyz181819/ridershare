@@ -121,8 +121,8 @@ export default function RideBooking({ onRideBooked }: RideBookingProps) {
   };
 
   return (
-    <div className="bg-white rounded-t-3xl shadow-2xl">
-      <div className="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mt-3 mb-4" />
+    <div className="bg-white rounded-t-3xl shadow-2xl border-t-4 border-black">
+      <div className="w-16 h-1.5 bg-slate-300 rounded-full mx-auto mt-4 mb-5" />
 
       <div className="px-6 pb-6">
         {!showDetails ? (
@@ -194,21 +194,21 @@ export default function RideBooking({ onRideBooked }: RideBookingProps) {
               </div>
             </div>
 
-            <div className="bg-black text-white rounded-2xl p-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-white rounded-lg flex items-center justify-center">
-                    <span className="text-2xl">🚗</span>
+            <div className="bg-black text-white rounded-2xl p-6 shadow-lg">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 bg-white rounded-xl flex items-center justify-center shadow-md">
+                    <span className="text-3xl">🚗</span>
                   </div>
                   <div>
-                    <h3 className="font-bold text-lg">RideShare</h3>
-                    <p className="text-sm text-slate-300">
-                      {estimatedDistance} km • 5-10 min away
+                    <h3 className="font-bold text-xl">Ride</h3>
+                    <p className="text-sm text-slate-300 mt-0.5">
+                      {estimatedDistance} km away
                     </p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-2xl font-bold">${estimatedFare?.toFixed(2)}</p>
+                  <p className="text-3xl font-bold">${estimatedFare?.toFixed(2)}</p>
                 </div>
               </div>
             </div>
@@ -216,14 +216,14 @@ export default function RideBooking({ onRideBooked }: RideBookingProps) {
             <button
               onClick={handleSubmit}
               disabled={loading}
-              className="w-full bg-black text-white py-5 rounded-xl font-bold text-lg hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full bg-black text-white py-5 rounded-2xl font-bold text-lg hover:bg-slate-900 transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
             >
               {loading ? (
-                'Requesting ride...'
+                'Requesting...'
               ) : (
                 <>
-                  Request RideShare
-                  <ArrowRight className="w-5 h-5" />
+                  Confirm Ride
+                  <ArrowRight className="w-6 h-6" />
                 </>
               )}
             </button>
